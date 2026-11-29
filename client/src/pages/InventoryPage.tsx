@@ -99,7 +99,7 @@ export function InventoryPage() {
               </button>
             ))}
           </div>
-          <div className="search-box">
+           <div className="search-box">
             <Search size={ICON_SMALL} aria-hidden="true" />
             <input
               type="search"
@@ -109,6 +109,15 @@ export function InventoryPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+          {search !== '' && (
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={() => setSearch('')}
+            >
+              Clear search
+            </button>
+          )}
         </div>
 
         <ErrorBanner message={error} onRetry={reload} />
