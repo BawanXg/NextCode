@@ -7,7 +7,9 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "loadtest": "tsx scripts/page-load-test.ts",
+    "benchmark:api": "tsx scripts/api-benchmark.ts"
   },
   "type": "module",
   "private": true,
@@ -29,6 +31,7 @@
     "@types/supertest": "^7.2.1",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "puppeteer": "^25.19.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
