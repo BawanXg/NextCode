@@ -49,7 +49,8 @@ On first launch, open http://localhost:5173. FreshTrack asks you to create the *
 |---|---|
 | `npm run dev` | Run the API and web app with live reload |
 | `npm test` | Run all automated tests (server and client) |
-| `npm run loadtest` | NFR-01 check: 50 concurrent users on the inventory page, fails if the 95th percentile is over 2 seconds |
+| `npm run loadtest` | NFR-01 check: real Chrome browsers load the inventory page while 50 users use it at once; fails if 95% of page loads take over 2 seconds |
+| `npm run benchmark:api` | API benchmark: 50 concurrent requests to `/api/products` (server time only, not the rendered page) |
 | `npm run lint` / `npm run typecheck` | Check code style and types |
 | `npm run build` then `npm start` | Production build, served on http://localhost:4000 |
 
