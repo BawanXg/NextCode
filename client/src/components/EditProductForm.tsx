@@ -1,10 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api';
-import { CATEGORY_MAX_LENGTH, PRODUCT_NAME_MAX_LENGTH } from '../limits';
+import { expiryStatus } from '../expiry';
+import { daysBetween, todayISO } from '../format';
+import { CATEGORY_MAX_LENGTH, DEFAULT_WARNING_DAYS, PRODUCT_NAME_MAX_LENGTH } from '../limits';
+import { useShell } from '../shell';
 import { UNITS, type Product } from '../types';
 import { hasErrors, validateProduct, type Errors } from '../validation';
 import { ErrorBanner } from './ErrorBanner';
 import { Field } from './Field';
+import { Notice } from './Notice';
 
 interface EditProductFormProps {
   product: Product;
@@ -13,6 +17,7 @@ interface EditProductFormProps {
 }
 
 export function EditProductForm({ product, onCancel, onSaved }: EditProductFormProps) {
+  const { summary } = useShell();
   const [form, setForm] = useState({
     name: product.name,
     category: product.category ?? '',
@@ -52,6 +57,10 @@ export function EditProductForm({ product, onCancel, onSaved }: EditProductFormP
     }
   }
 
+  const warningDays = summary?.warningDays ?? DEFAULT_WARNING_DAYS;
+  const status = form.expiryDate ? expiryStatus(daysBetween(todayISO(), form.expiryDate), warningDays) : null;
+  const datePassed = form.expiryDate !== product.expiryDate && status === 'expired';
+
   return (
     <form onSubmit={saveDetails} noValidate>
       <ErrorBanner message={message} />
@@ -73,6 +82,7 @@ export function EditProductForm({ product, onCancel, onSaved }: EditProductFormP
           </select>
         </Field>
       </div>
+      {datePassed && <Notice tone="warning">This date has already passed, so the product will be listed as expired.</Notice>}
       <p className="muted small form-note">Quantity is changed under “Update quantity” so every change is recorded.</p>
       <div className="form-actions">
         <button type="submit" className="btn btn-primary" disabled={busy}>
