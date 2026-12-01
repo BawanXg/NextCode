@@ -9,6 +9,7 @@ import { hasErrors, validateProduct, type Errors } from '../validation';
 import { ErrorBanner } from './ErrorBanner';
 import { Field } from './Field';
 import { Notice } from './Notice';
+import { QuickDateButtons } from './QuickDateButtons';
 
 interface EditProductFormProps {
   product: Product;
@@ -57,8 +58,11 @@ export function EditProductForm({ product, onCancel, onSaved }: EditProductFormP
     }
   }
 
+    const today = todayISO();
   const warningDays = summary?.warningDays ?? DEFAULT_WARNING_DAYS;
-  const status = form.expiryDate ? expiryStatus(daysBetween(todayISO(), form.expiryDate), warningDays) : null;
+  const status = form.expiryDate
+    ? expiryStatus(daysBetween(today, form.expiryDate), warningDays)
+    : null;
   const datePassed = form.expiryDate !== product.expiryDate && status === 'expired';
 
   return (
@@ -82,6 +86,16 @@ export function EditProductForm({ product, onCancel, onSaved }: EditProductFormP
           </select>
         </Field>
       </div>
+      <QuickDateButtons
+        today={today}
+        onSelect={(date) => {
+          setForm((current) => ({ ...current, expiryDate: date }));
+          setErrors((current) => ({
+            ...current,
+            expiryDate: undefined,
+          }));
+        }}
+      />
       {datePassed && <Notice tone="warning">This date has already passed, so the product will be listed as expired.</Notice>}
       <p className="muted small form-note">Quantity is changed under “Update quantity” so every change is recorded.</p>
       <div className="form-actions">

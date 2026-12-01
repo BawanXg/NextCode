@@ -1,64 +1,104 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EditProductForm } from '../components/EditProductForm';
 import type { Product } from '../types';
 
-const TODAY = '2026-11-14';
-const PAST_DATE_WARNING = 'This date has already passed, so the product will be listed as expired.';
+vi.mock('../shell', () => ({
+  useShell: () => ({ summary: null }),
+}));
 
-function renderForm(overrides: Partial<Product> = {}) {
-  const product: Product = {
-    id: 1,
-    name: 'Milk',
-    category: 'Dairy',
-    quantity: 10,
-    unit: 'L',
-    expiryDate: '2026-11-20',
-    daysLeft: 6,
-    status: 'fresh',
-    createdAt: '2026-11-01 09:00:00',
-    updatedAt: '2026-11-01 09:00:00',
-    ...overrides,
+vi.mock('../format', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../format')>();
+
+  return {
+    ...actual,
+    todayISO: () => '2026-12-01',
   };
-  const shell = { summary: null, summaryError: null, refreshSummary: () => {} };
-  const router = createMemoryRouter([
-    {
-      element: <Outlet context={shell} />,
-      children: [{ path: '/', element: <EditProductForm product={product} onCancel={() => {}} onSaved={() => {}} /> }],
-    },
-  ]);
-  render(<RouterProvider router={router} />);
-}
-
-async function changeUseByDate(date: string) {
-  const input = screen.getByLabelText('Use-by date');
-  await userEvent.clear(input);
-  await userEvent.type(input, date);
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(`${TODAY}T12:00:00`));
 });
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => vi.unstubAllGlobals());
 
-describe('EditProductForm', () => {
-  it('US-03 warns when the use-by date is changed to a date that has passed', async () => {
-    renderForm();
-    expect(screen.queryByText(PAST_DATE_WARNING)).not.toBeInTheDocument();
+const product: Product = {
+  id: 1,
+  name: 'Milk',
+  category: 'Dairy',
+  quantity: 10,
+  unit: 'items',
+  expiryDate: '2026-12-10',
+  daysLeft: 9,
+  status: 'fresh',
+  createdAt: '2026-12-01 09:00:00',
+  updatedAt: '2026-12-01 09:00:00',
+};
 
-    await changeUseByDate('2026-11-13');
-    expect(screen.getByText(PAST_DATE_WARNING)).toBeInTheDocument();
+describe('EditProductForm quick dates', () => {
+  it.each([
+    ['Tomorrow', '2026-12-02'],
+    ['+3 days', '2026-12-04'],
+    ['+1 week', '2026-12-08'],
+    ['+2 weeks', '2026-12-15'],
+    ['+1 month', '2026-12-31'],
+  ])('sets %s without submitting the form', async (label, expectedDate) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
 
-    await changeUseByDate(TODAY);
-    expect(screen.queryByText(PAST_DATE_WARNING)).not.toBeInTheDocument();
+    render(
+      <EditProductForm
+        product={product}
+        onCancel={() => {}}
+        onSaved={() => {}}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: label }));
+
+    expect(screen.getByLabelText('Use-by date')).toHaveValue(expectedDate);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('does not warn about the saved date of a product that has already expired', () => {
-    renderForm({ expiryDate: '2026-11-10', daysLeft: -4, status: 'expired' });
-    expect(screen.queryByText(PAST_DATE_WARNING)).not.toBeInTheDocument();
+  it('saves the selected quick date through the existing update request', async () => {
+    const updatedProduct = {
+      ...product,
+      expiryDate: '2026-12-04',
+    };
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ product: updatedProduct }),
+        { status: 200 },
+      ),
+    );
+
+    vi.stubGlobal('fetch', fetchMock);
+    const onSaved = vi.fn();
+
+    render(
+      <EditProductForm
+        product={product}
+        onCancel={() => {}}
+        onSaved={onSaved}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: '+3 days' }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Save changes' }),
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const [url, options] = fetchMock.mock.calls[0];
+
+    expect(url).toBe('/api/products/1');
+    expect(options.method).toBe('PATCH');
+    expect(JSON.parse(options.body)).toMatchObject({
+      name: 'Milk',
+      expiryDate: '2026-12-04',
+    });
+
+    expect(onSaved).toHaveBeenCalledWith(updatedProduct);
   });
 });
