@@ -18,6 +18,7 @@ import { hasErrors, validateProduct, type Errors, type ProductForm } from '../va
 const EMPTY_FORM: ProductForm = { name: '', category: '', quantity: '', unit: 'items', expiryDate: '' };
 
 const QUICK_DATES = [
+  { label: 'Today', days: 0 },
   { label: 'Tomorrow', days: 1 },
   { label: '+3 days', days: 3 },
   { label: '+1 week', days: 7 },
@@ -35,9 +36,18 @@ export function AddProductPage() {
   const [busy, setBusy] = useState(false);
   const today = todayISO();
 
+  const hasFormInput = Boolean(form.name || form.category || form.quantity || form.expiryDate || form.unit !== 'items');
+
   function updateField(key: keyof ProductForm, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
+  function resetForm() {
+    setForm(EMPTY_FORM);
+    setErrors({});
+    setMessage(null);
+    setSaved(null);
   }
 
   function bindField(key: keyof ProductForm) {
@@ -140,6 +150,11 @@ export function AddProductPage() {
               <button type="button" className="btn" disabled={busy} onClick={(e) => saveProduct(e, true)}>
                 Save and add another
               </button>
+              {hasFormInput && (
+                <button type="button" className="btn" disabled={busy} onClick={resetForm}>
+                  Clear form
+                </button>
+              )}
             </div>
           </form>
         </section>
