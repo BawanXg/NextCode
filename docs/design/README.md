@@ -15,14 +15,16 @@ These are the design diagrams from our Part A report (section 5 and 6).
 
 ## Changes from the Part A report
 
-Figures 1 and 5 are the same as in the report.
+All eight figures were redrawn so they are easier to read and use standard UML notation.
+Their content is the same as in the report: the same actors, use cases, names, messages, numbering,
+states, transitions, attributes, operations, multiplicities and labels. What changed:
 
-Figures 2, 3, 4, 6, 7 and 8 were redrawn so they are easier to read and use standard UML notation.
-Their content is the same as in the report: the same names, messages, numbering, attributes,
-operations, multiplicities and labels. What changed:
-
+- **Figure 1:** actors drawn as stick figures, and actors are joined to their use cases with plain lines
+  instead of arrows.
 - **Figures 2 to 4:** laid out as standard sequence diagrams with lifelines, so messages read top to bottom
   in number order. Replies are dashed and the error path is shown in an `alt` fragment.
+- **Figure 5:** the same states and transitions laid out with straight lines; final states use the standard
+  UML bullseye.
 - **Figure 6:** plain UML class boxes. The inheritance triangle now points to `User`, the parent class
   (it was reversed in the report).
 - **Figure 7:** plain UML class boxes with left-aligned members. A solid line with an open arrow means a
