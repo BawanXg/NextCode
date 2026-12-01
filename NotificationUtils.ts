@@ -3,6 +3,9 @@ type Product = {
   expiryDate: string;
 };
 
+// Default warning window: 3 days
+const WARNING_WINDOW_DAYS = 3;
+
 export function getExpiryNotification(product: Product): string | null {
   const expiryDate = new Date(product.expiryDate);
   const today = new Date();
@@ -10,22 +13,26 @@ export function getExpiryNotification(product: Product): string | null {
   today.setHours(0, 0, 0, 0);
   expiryDate.setHours(0, 0, 0, 0);
 
-  const daysLeft = Math.ceil(
+  const daysLeft = Math.round(
     (expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
 
+  // Product has already expired
   if (daysLeft < 0) {
     return `${product.name} has expired.`;
   }
 
+  // Product expires today
   if (daysLeft === 0) {
     return `${product.name} expires today!`;
   }
 
-  if (daysLeft <= 7) {
+  // Product expires within the configured warning window (3 days)
+  if (daysLeft <= WARNING_WINDOW_DAYS) {
     return `${product.name} expires in ${daysLeft} days.`;
   }
 
+  // No notification needed yet
   return null;
 }
 
