@@ -25,7 +25,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           <Logo size={LOGO_AUTH} />
           FreshTrack
         </span>
-        <blockquote>Know what’s going out of date before it costs you.</blockquote>
+        <blockquote>Track your food, manage the expiry dates, and reduce wastes.</blockquote>
         <div className="auth-stamps" aria-hidden="true">
           {SAMPLE_STAMPS.map((sample) => (
             <Stamp key={sample.status} date={addDays(today, sample.offset)} status={sample.status} />
