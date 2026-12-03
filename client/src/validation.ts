@@ -34,11 +34,20 @@ export function validateProductName(name: string): string | undefined {
   return undefined;
 }
 
-export function validateProduct(form: ProductForm, { requireQuantity = true } = {}): Errors {
+type ProductValidationInput = Omit<ProductForm, 'quantity'> & {
+  quantity?: string;
+};
+
+export function validateProduct(
+  form: ProductValidationInput,
+  { requireQuantity = true } = {},
+): Errors {
   const errors: Errors = {};
   errors.name = validateProductName(form.name);
   if (form.category.trim().length > CATEGORY_MAX_LENGTH) errors.category = `Category must be at most ${CATEGORY_MAX_LENGTH} characters.`;
-  if (requireQuantity) errors.quantity = validateQuantity(form.quantity);
+  if (requireQuantity) {
+  errors.quantity = validateQuantity(form.quantity ?? '');
+}
   if (!form.expiryDate) errors.expiryDate = 'Expiry date is required.';
   return removeEmpty(errors);
 }
