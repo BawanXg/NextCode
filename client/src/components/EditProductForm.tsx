@@ -24,7 +24,7 @@ export function EditProductForm({ product, onCancel, onSaved }: EditProductFormP
     category: product.category ?? '',
     unit: product.unit,
     expiryDate: product.expiryDate,
-    quantity: String(product.quantity),
+    
   });
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export function EditProductForm({ product, onCancel, onSaved }: EditProductFormP
     }
   }
 
-    const today = todayISO();
+  const today = todayISO();
   const warningDays = summary?.warningDays ?? DEFAULT_WARNING_DAYS;
   const status = form.expiryDate
     ? expiryStatus(daysBetween(today, form.expiryDate), warningDays)
