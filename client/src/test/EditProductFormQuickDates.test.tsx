@@ -34,6 +34,7 @@ const product: Product = {
 
 describe('EditProductForm quick dates', () => {
   it.each([
+    ['Today', '2026-12-01'],
     ['Tomorrow', '2026-12-02'],
     ['+3 days', '2026-12-04'],
     ['+1 week', '2026-12-08'],

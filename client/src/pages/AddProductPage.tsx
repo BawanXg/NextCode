@@ -6,9 +6,9 @@ import { DaysLeft } from '../components/DaysLeft';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
+import { QuickDateButtons } from '../components/QuickDateButtons';
 import { Stamp } from '../components/Stamp';
 import { expiryStatus } from '../expiry';
-import { QuickDateButtons } from '../components/QuickDateButtons';
 import { daysBetween, formatQuantity, todayISO } from '../format';
 import { CATEGORY_MAX_LENGTH, DEFAULT_WARNING_DAYS, PRODUCT_NAME_MAX_LENGTH } from '../limits';
 import { useShell } from '../shell';
@@ -17,8 +17,6 @@ import { ICON_SMALL } from '../ui';
 import { hasErrors, validateProduct, type Errors, type ProductForm } from '../validation';
 
 const EMPTY_FORM: ProductForm = { name: '', category: '', quantity: '', unit: 'items', expiryDate: '' };
-
-
 
 export function AddProductPage() {
   const navigate = useNavigate();
@@ -30,9 +28,18 @@ export function AddProductPage() {
   const [busy, setBusy] = useState(false);
   const today = todayISO();
 
+  const hasFormInput = Boolean(form.name || form.category || form.quantity || form.expiryDate || form.unit !== 'items');
+
   function updateField(key: keyof ProductForm, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
+  function resetForm() {
+    setForm(EMPTY_FORM);
+    setErrors({});
+    setMessage(null);
+    setSaved(null);
   }
 
   function bindField(key: keyof ProductForm) {
@@ -120,7 +127,7 @@ export function AddProductPage() {
             <Field label="Use-by date" error={errors.expiryDate} hint="Copy it from the packaging.">
               <input type="date" {...bindField('expiryDate')} />
             </Field>
-                        <QuickDateButtons
+            <QuickDateButtons
               today={today}
               onSelect={(date) => updateField('expiryDate', date)}
             />
@@ -132,6 +139,11 @@ export function AddProductPage() {
               <button type="button" className="btn" disabled={busy} onClick={(e) => saveProduct(e, true)}>
                 Save and add another
               </button>
+              {hasFormInput && (
+                <button type="button" className="btn" disabled={busy} onClick={resetForm}>
+                  Clear form
+                </button>
+              )}
             </div>
           </form>
         </section>
