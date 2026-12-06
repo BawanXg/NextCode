@@ -6,9 +6,10 @@ import { DaysLeft } from '../components/DaysLeft';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Field } from '../components/Field';
 import { Notice } from '../components/Notice';
+import { QuickDateButtons } from '../components/QuickDateButtons';
 import { Stamp } from '../components/Stamp';
 import { expiryStatus } from '../expiry';
-import { addDays, daysBetween, formatQuantity, todayISO } from '../format';
+import { daysBetween, formatQuantity, todayISO } from '../format';
 import { CATEGORY_MAX_LENGTH, DEFAULT_WARNING_DAYS, PRODUCT_NAME_MAX_LENGTH } from '../limits';
 import { useShell } from '../shell';
 import { UNITS, type Product } from '../types';
@@ -16,15 +17,6 @@ import { ICON_SMALL } from '../ui';
 import { hasErrors, validateProduct, type Errors, type ProductForm } from '../validation';
 
 const EMPTY_FORM: ProductForm = { name: '', category: '', quantity: '', unit: 'items', expiryDate: '' };
-
-const QUICK_DATES = [
-  { label: 'Today', days: 0 },
-  { label: 'Tomorrow', days: 1 },
-  { label: '+3 days', days: 3 },
-  { label: '+1 week', days: 7 },
-  { label: '+2 weeks', days: 14 },
-  { label: '+1 month', days: 30 },
-];
 
 export function AddProductPage() {
   const navigate = useNavigate();
@@ -135,13 +127,10 @@ export function AddProductPage() {
             <Field label="Use-by date" error={errors.expiryDate} hint="Copy it from the packaging.">
               <input type="date" {...bindField('expiryDate')} />
             </Field>
-            <div className="chips chips-under-field">
-              {QUICK_DATES.map((quick) => (
-                <button key={quick.days} type="button" className="chip" onClick={() => updateField('expiryDate', addDays(today, quick.days))}>
-                  {quick.label}
-                </button>
-              ))}
-            </div>
+            <QuickDateButtons
+              today={today}
+              onSelect={(date) => updateField('expiryDate', date)}
+            />
 
             <div className="form-actions">
               <button type="submit" className="btn btn-primary" disabled={busy}>
