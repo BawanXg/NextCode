@@ -261,6 +261,7 @@ export function productRoutes({ db, today, warningDays }: AppContext): Router {
     const { quantity: newQuantity, reason, note } = quantitySchema.parse(req.body);
     db.transaction(() => {
       const current = findActive(id);
+      if (reason === 'received' && current.status === 'expired') throw new HttpError(400, 'Expired stock cannot be restocked. Add the new delivery as a new product.');
       const change = newQuantity - current.quantity;
       if (change === 0) throw new HttpError(400, 'The new quantity is the same as the current quantity.');
       checkReasonDirection(reason, change);
