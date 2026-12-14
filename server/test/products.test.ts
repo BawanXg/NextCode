@@ -158,6 +158,13 @@ describe('US-06 update product quantities', () => {
     const expired = (await employee.post('/api/products').send(product({ expiryDate: '2026-11-10', quantity: 4 })).expect(201)).body.product;
     await employee.post(`/api/products/${expired.id}/quantity`).send({ quantity: 0, reason: 'discarded' }).expect(200);
   });
+
+  it('rejects selling an expired product', async () => {
+    const expired = (await employee.post('/api/products').send(product({ expiryDate: '2026-11-10', quantity: 5 })).expect(201)).body.product;
+    await employee.post(`/api/products/${expired.id}/quantity`).send({ quantity: 3, reason: 'sold' }).expect(400);
+    expect((await employee.get(`/api/products/${expired.id}`)).body.product.quantity).toBe(5);
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM stock_movements WHERE product_id = ?').get(expired.id)).toEqual({ n: 1 });
+  });
 });
 
 describe('NFR-05 record retention', () => {
