@@ -272,8 +272,22 @@ export function productRoutes({ db, today, warningDays }: AppContext): Router {
 
   router.post('/:id/archive', requireRole('manager', 'admin'), (req, res) => {
     const id = idSchema.parse(req.params.id);
-    findActive(id);
-    archiveProduct.run(id);
+    db.transaction(() => {
+      const current = findActive(id);
+      if (current.status !== 'expired') throw new HttpError(400, 'Only expired stock can be removed.');
+      if (current.quantity > 0) {
+        updateQuantity.run({ id, quantity: 0 });
+        insertMovement.run({
+          productId: id,
+          change: -current.quantity,
+          quantityAfter: 0,
+          reason: 'discarded',
+          note: 'Removed expired stock',
+          userId: req.user!.id,
+        });
+      }
+      archiveProduct.run(id);
+    })();
     res.status(204).end();
   });
 

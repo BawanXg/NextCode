@@ -151,11 +151,33 @@ describe('US-06 update product quantities', () => {
 describe('NFR-05 record retention', () => {
   it('archiving hides a product but keeps the record and history', async () => {
     const manager = await ctx.loginAs('manager');
-    const { id } = (await employee.post('/api/products').send(product()).expect(201)).body.product;
+    const { id } = (await employee.post('/api/products').send(product({ expiryDate: '2026-11-10' })).expect(201)).body.product;
     await employee.post(`/api/products/${id}/archive`).expect(403);
     await manager.post(`/api/products/${id}/archive`).expect(204);
     expect((await employee.get('/api/products')).body.products).toHaveLength(0);
     expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM products').get()).toEqual({ n: 1 });
-    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM stock_movements').get()).toEqual({ n: 1 });
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM stock_movements').get()).toEqual({ n: 2 });
+  });
+});
+
+describe('US-05b confirm expired stock removal', () => {
+  it('rejects removing a product that has not expired', async () => {
+    const manager = await ctx.loginAs('manager');
+    const { id } = (await employee.post('/api/products').send(product()).expect(201)).body.product;
+    await manager.post(`/api/products/${id}/archive`).expect(400);
+    expect((await employee.get('/api/products')).body.products).toHaveLength(1);
+  });
+
+  it('sets the quantity to 0 when an expired product is removed', async () => {
+    const manager = await ctx.loginAs('manager');
+    const { id } = (await employee.post('/api/products').send(product({ expiryDate: '2026-11-10', quantity: 5 })).expect(201)).body.product;
+    await manager.post(`/api/products/${id}/archive`).expect(204);
+    expect(ctx.db.prepare('SELECT quantity FROM products WHERE id = ?').get(id)).toEqual({ quantity: 0 });
+  });
+
+  it('rejects removing a product that expires today', async () => {
+    const manager = await ctx.loginAs('manager');
+    const { id } = (await employee.post('/api/products').send(product({ expiryDate: '2026-11-14' })).expect(201)).body.product;
+    await manager.post(`/api/products/${id}/archive`).expect(400);
   });
 });
