@@ -90,4 +90,23 @@ describe('EditProductForm', () => {
       screen.queryByText(PAST_DATE_WARNING),
     ).not.toBeInTheDocument();
   });
+
+  it('warns when an expired product gets a different past date, but not when its saved date is restored', async () => {
+    renderForm({ expiryDate: '2026-11-10', daysLeft: -4, status: 'expired' });
+
+    await changeUseByDate('2026-11-09');
+    expect(screen.getByText(PAST_DATE_WARNING)).toBeInTheDocument();
+
+    await changeUseByDate('2026-11-10');
+    expect(screen.queryByText(PAST_DATE_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('does not warn while the use-by date field is empty', async () => {
+    renderForm();
+
+    await changeUseByDate('2026-11-13');
+    await userEvent.clear(screen.getByLabelText('Use-by date'));
+    expect(screen.queryByText(PAST_DATE_WARNING)).not.toBeInTheDocument();
+  });
+
 });
