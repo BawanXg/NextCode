@@ -7,9 +7,12 @@ export const STATUS_SQL = `
        WHEN expiry_date <= @cutoff THEN 'expiring'
        ELSE 'fresh' END`;
 
+export const IN_STOCK = 'quantity > 0';
+export const WARNING_FILTER = `${IN_STOCK} AND expiry_date <= @cutoff`;
+
 export const STATUS_FILTER: Record<ExpiryStatus, string> = {
-  expired: 'expiry_date < @today',
-  expiring: 'expiry_date >= @today AND expiry_date <= @cutoff',
+  expired: `${IN_STOCK} AND expiry_date < @today`,
+  expiring: `${IN_STOCK} AND expiry_date >= @today AND expiry_date <= @cutoff`,
   fresh: 'expiry_date > @cutoff',
 };
 

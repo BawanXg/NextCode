@@ -4,7 +4,7 @@ import { requireRole } from '../auth.js';
 import type { AppContext } from '../context.js';
 import { addDays, daysBetween, isValidISODate } from '../dates.js';
 import { HttpError } from '../errors.js';
-import { STATUS_FILTER, STATUS_SQL, warningCutoff, type ExpiryStatus } from '../expiry.js';
+import { IN_STOCK, STATUS_FILTER, STATUS_SQL, WARNING_FILTER, warningCutoff, type ExpiryStatus } from '../expiry.js';
 import {
   ATTENTION_LIMIT,
   CALENDAR_DAYS,
@@ -158,12 +158,12 @@ export function productRoutes({ db, today, warningDays }: AppContext): Router {
   );
   const listAttention = db.prepare<{ today: string; cutoff: string; limit: number }, ProductRow>(
     `SELECT *, ${STATUS_SQL} AS status FROM products
-     WHERE archived_at IS NULL AND expiry_date <= @cutoff
+     WHERE archived_at IS NULL AND ${WARNING_FILTER}
      ORDER BY expiry_date, name LIMIT @limit`,
   );
   const countByDay = db.prepare<{ today: string; end: string }, { date: string; count: number }>(
     `SELECT expiry_date AS date, COUNT(*) AS count FROM products
-     WHERE archived_at IS NULL AND expiry_date BETWEEN @today AND @end
+     WHERE archived_at IS NULL AND ${IN_STOCK} AND expiry_date BETWEEN @today AND @end
      GROUP BY expiry_date`,
   );
 
