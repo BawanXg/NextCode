@@ -3,10 +3,10 @@ import { z } from 'zod';
 import type { AppContext } from '../context.js';
 import { addDays, daysBetween } from '../dates.js';
 import { CATEGORY_MAX_LENGTH, REPORT_DEFAULT_DAYS, REPORT_MAX_DAYS } from '../limits.js';
-import { STATUS_FILTER, STATUS_SQL, warningCutoff, type ExpiryStatus } from '../expiry.js';
+import { STATUS_FILTER, STATUS_SQL, WARNING_FILTER, warningCutoff, type ExpiryStatus } from '../expiry.js';
 
 const REPORT_FILTER = {
-  all: 'expiry_date <= @cutoff',
+  all: WARNING_FILTER,
   expired: STATUS_FILTER.expired,
   expiring: STATUS_FILTER.expiring,
 } as const;
