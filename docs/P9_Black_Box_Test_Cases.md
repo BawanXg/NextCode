@@ -76,8 +76,8 @@ Examples used in FreshTrack:
 
 - Valid product name: a product name is entered.
 - Invalid product name: the product name is empty.
-- Valid quantity: a positive number is entered.
-- Invalid quantity: zero or a negative number is entered.
+- Valid quantity: zero or a positive number is entered.
+- Invalid quantity: a negative number is entered.
 - Valid expiry date: a real date in the correct format is entered.
 - Invalid expiry date: an empty or impossible date is entered.
 
@@ -89,10 +89,16 @@ Boundary Value Analysis tests values at the edges of allowed ranges.
 
 Examples used in FreshTrack:
 
+**Quantity boundaries:**
+- -1: Invalid quantity because negative numbers are not allowed.
+- 0: Valid quantity because it means the product is out of stock.
+- 1: Valid quantity because it is the smallest positive quantity.
+
+**Expiry date boundaries:**
+- Expiry yesterday: already expired.
 - Expiry today: 0 days remaining.
 - Expiry tomorrow: 1 day remaining.
 - Expiry in 3 days: the last day of the warning period.
 - Expiry in 4 days: outside the 3-day warning period.
-- Expiry yesterday: already expired.
 
-These values help check whether FreshTrack correctly identifies approaching and expired products.
+These values help check whether FreshTrack correctly handles product quantities and identifies approaching and expired products.
